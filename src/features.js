@@ -55,7 +55,7 @@ function attBox(id){const L=C(id).att||[],can=canCol("ctl",id);
 // --- PDF text extraction for the policy analyzer ---
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/";
 let pdfWorkerUrl=null;async function pdfWorker(){if(pdfWorkerUrl)return pdfWorkerUrl;const u=PDFJS+"pdf.worker.min.mjs";
-  try{const r=await fetch(u,{integrity:SRI[u],mode:"cors"});if(!r.ok)throw 0;pdfWorkerUrl=URL.createObjectURL(new Blob([await r.text()],{type:"text/javascript"}))}catch(e){throw new Error("integrity")}return pdfWorkerUrl}
+  try{const r=await fetchPinned(u);pdfWorkerUrl=URL.createObjectURL(new Blob([await r.text()],{type:"text/javascript"}))}catch(e){throw new Error("integrity")}return pdfWorkerUrl}
 async function pdfLib(){await loadScript(PDFJS+"pdf.min.mjs",true);for(let i=0;i<50&&!window.pdfjsLib;i++)await new Promise(r=>setTimeout(r,20));const lib=window.pdfjsLib;if(!lib)throw new Error("pdfjs");lib.GlobalWorkerOptions.workerSrc=await pdfWorker();return lib}
 async function pdfText(file){const lib=await pdfLib();
   const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,stopAtErrors:false}).promise;const out=[];

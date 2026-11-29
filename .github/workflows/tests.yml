@@ -22,6 +22,8 @@ jobs:
           node src/mktest.js src
       - name: Published page matches the build
         run: cmp -s src/out/test.html docs/index.html || (echo "::error::docs/index.html is not the current build of src/. Rebuild and copy src/out/test.html to docs/index.html." && exit 1)
+      - name: Vendored libraries match their pinned hashes
+        run: node tools/verify-vendor.js
       - name: Run tests (headless Chrome)
         env:
           CI: "true"

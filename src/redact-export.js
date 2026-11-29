@@ -4,7 +4,7 @@
 const RD_PARTS=/^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/;
 // cleaned replacement of one string → list of {s,e,tok} on that string
 function rdHits(str){if(!str)return [];return rdSpans(str).map(f=>{const en=U.rd.ents[f.id];return en&&en.on?{s:f.s,e:f.e,tok:"["+en.tok+"]"}:null}).filter(Boolean)}
-async function rdDocx(file){const z=await JSZip.loadAsync(file);const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";let n=0;
+async function rdDocx(file){const z=await (await zipLib()).loadAsync(file);const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";let n=0;
   for(const path of Object.keys(z.files).filter(p=>RD_PARTS.test(p))){
     const xml=await z.file(path).async("string");const doc=new DOMParser().parseFromString(xml,"application/xml");if(doc.getElementsByTagName("parsererror").length)continue;
     const paras=[...doc.getElementsByTagNameNS(W,"p")];
@@ -62,7 +62,7 @@ async function rdDownload(){const f=U.anaFile,base=(rdClean(U.anaName||"")||"pol
   if(!f){save(base+".txt","﻿"+rdClean(U.anaTxt),"text/plain;charset=utf-8");return}
   const ext=(f.name.split(".").pop()||"").toLowerCase();U.rdBusy="…";render();
   try{let r;
-    if(ext==="docx"){if(!window.JSZip)throw new Error("zip");r=await rdDocx(f)}
+    if(ext==="docx"){r=await rdDocx(f)}
     else if(ext==="pdf"){const sc=await rdScanned(f);
       if(sc.length&&!U.rdScanOk){U.rdBusy=null;U.confirm={msg:`صفحات لا تحوي نصًا قابلًا للاستخراج: ${sc.length} (ممسوحة ضوئيًا: ${sc.slice(0,12).join("، ")}${sc.length>12?"…":""})، فلا يمكن إخفاء ما فيها آليًا. ستُستبدل بصفحة «محجوبة» في النسخة المنقّاة. راجع الأصل يدويًا أو استخدم OCR قبل مشاركة هذه الصفحات.`,yes:"تصدير مع حجب الصفحات الممسوحة",soft:true,fn:()=>{U.rdScanOk=sc;rdDownload()}};render();return}
       const op=(i,t)=>{U.rdBusy=`${i}/${t}`;const b=$("#rd-busy");if(b)b.textContent=U.rdBusy};op.blank=U.rdScanOk||[];U.rdScanOk=null;r=await rdPdf(f,op)}

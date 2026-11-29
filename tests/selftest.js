@@ -107,6 +107,20 @@ await test("التشفير المحلي: لا يبقى نص واضح بعد ال
   ok(!(localStorage.getItem(LK)||"").includes("جهة سرية"));ok(!(localStorage.getItem(LK_ENC)||"").includes("جهة"));await lockDisable()});
 
 await test("كل مكتبة خارجية لها بصمة سلامة (SRI)",()=>{[...PDF_LIBS,PDFJS+"pdf.min.mjs",PDFJS+"pdf.worker.min.mjs",GC_JS,"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"].forEach(u=>ok(/^sha384-/.test(SRI[u]||""),"no SRI: "+u))});
+await test("كل مكتبة لها مصدر بديل، والمصدر المُخترق يُرفض ويُحمَّل الملف السليم من البديل",async()=>{
+  [...PDF_LIBS,PDFJS+"pdf.min.mjs",PDFJS+"pdf.worker.min.mjs",JSZ].forEach(u=>{const a=LIB_ALT[u];ok(a&&a.local&&a.alt.length>=1,"no fallback: "+u)});
+  const good="window.__libOk=(window.__libOk||0)+1;",bad="window.__pwned=1;"+good;
+  const dig=async s=>"sha384-"+btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-384",new TextEncoder().encode(s)))));
+  const mk=s=>URL.createObjectURL(new Blob([s],{type:"text/javascript"}));
+  // main source and first mirror serve a modified file, the second mirror the genuine one
+  const canon=mk(bad),alt1=mk(bad),alt2=mk(good);SRI[canon]=await dig(good);LIB_ALT[canon]={local:"x",alt:[alt1,alt2]};
+  U.libFail=[];window.__pwned=0;window.__libOk=0;await loadScript(canon);
+  ok(!window.__pwned,"modified code ran");eq(window.__libOk,1);eq(U.libFrom[canon],alt2);ok(U.libFail.includes(canon)&&U.libFail.includes(alt1),"failures not recorded");
+  // same chain for data files (the pdf.js worker)
+  const w=mk(bad),w2=mk(good);SRI[w]=await dig(good);LIB_ALT[w]={local:"x",alt:[w2]};eq(await (await fetchPinned(w)).text(),good);
+  // every source modified: loading fails and nothing runs
+  const c2=mk(bad);SRI[c2]=await dig(good);LIB_ALT[c2]={local:"x",alt:[mk(bad)]};let threw=false;try{await loadScript(c2)}catch(e){threw=true}
+  ok(threw,"should fail");ok(!window.__pwned,"modified code ran")});
 await test("PDF ممسوح ضوئيًا (بلا نص) يُرصد ولا يُعامل كنسخة آمنة",async()=>{await loadScript(PDF_LIBS[1]);const d=new window.jspdf.jsPDF();d.setFillColor(40,40,40);d.rect(20,20,120,60,"F");
   const sc=await rdScanned(new File([d.output("blob")],"scan.pdf"));eq(sc,[1])});
 

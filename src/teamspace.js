@@ -21,12 +21,12 @@ async function tsDecrypt(buf,pw){const b=new Uint8Array(buf);const m=new TextDec
   try{return new Uint8Array(await crypto.subtle.decrypt(Object.assign({name:"AES-GCM",iv:b.slice(24,36)},v2?{additionalData:b.slice(0,36)}:{}),await tsKey(pw,b.slice(8,24),v2?TS_ITER:TS_ITER_V1),b.slice(36)))}catch(e){throw new Error("password")}}
 
 // --- package: state + evidence files ---
-async function tsPack(meta){const z=new JSZip();z.file("state.json",JSON.stringify(S));z.file("about.txt","ECC Policy Review Map team file. Open it with the tool and the team password.");
+async function tsPack(meta){const z=new (await zipLib())();z.file("state.json",JSON.stringify(S));z.file("about.txt","ECC Policy Review Map team file. Open it with the tool and the team password.");
   if(meta)z.file("meta.json",JSON.stringify(meta));
   const lids=new Set();Object.values(S.ctl).forEach(o=>(o.att||[]).forEach(r=>{if(r.lid)lids.add(r.lid)}));
   for(const k of lids){try{const b=await fdbGet(k);if(b)z.file("att/"+k,b)}catch(e){}}
   return z.generateAsync({type:"uint8array",compression:"DEFLATE"})}
-async function tsUnpack(bytes){const z=await JSZip.loadAsync(bytes);const st=secSanitize(JSON.parse(await z.file("state.json").async("string")));
+async function tsUnpack(bytes){const z=await (await zipLib()).loadAsync(bytes);const st=secSanitize(JSON.parse(await z.file("state.json").async("string")));
   const types={};Object.values(st.ctl||{}).forEach(o=>(o.att||[]).forEach(r=>{if(r.lid)types[r.lid]=r.type||""}));
   let files=0;for(const p of Object.keys(z.files).filter(p=>p.startsWith("att/")&&!z.files[p].dir)){const k=p.slice(4);
     try{if(!(await fdbGet(k))){const ab=await z.file(p).async("arraybuffer");await fdbPut(k,new Blob([ab],{type:types[k]||""}));files++}}catch(e){}}
