@@ -1,0 +1,4 @@
+# Pinned third-party files are checked against SRI hashes: store and check them out byte-for-byte.
+docs/vendor/*.js -text
+docs/vendor/*.mjs -text
+docs/fonts/*.woff2 binary
