@@ -122,7 +122,7 @@ async function bkRestore(file){const chk=await secCheck(file,"backup");if(!chk.o
     if(chk.type==="ecc"){const pw=($("#bk-pw")||{}).value||"";if(!pw){toast("اكتب كلمة مرور النسخة في خانة كلمة المرور أولًا");return}
       const p=await tsUnpack(await tsDecrypt(await file.arrayBuffer(),pw));N=secSanitize(p.st)}
     else{N=secSanitize(JSON.parse(await file.text()))}
-    U.confirm={msg:`سيُستبدل التقييم الحالي بمحتوى النسخة (${Object.keys(N.ctl).length} ضابطًا مقيّمًا).`,yes:"استبدال",fn:()=>{replaceAll(N);logEv("import")}};render();
+    U.confirm={msg:`سيُستبدل التقييم الحالي بمحتوى النسخة (الضوابط المقيّمة: ${Object.keys(N.ctl).length}).`,yes:"استبدال",fn:()=>{replaceAll(N);logEv("import")}};render();
     setTimeout(()=>{const c=document.querySelector(".confirm");if(c)c.scrollIntoView({behavior:"smooth",block:"center"})},60)}
   catch(e){toast(e.message==="password"?"كلمة مرور النسخة غير صحيحة":e.message==="format"?"هذا الملف ليس نسخة احتياطية":"الملف تالف أو ليس نسخة احتياطية صالحة")}}
 

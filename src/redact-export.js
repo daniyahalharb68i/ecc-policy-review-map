@@ -64,7 +64,7 @@ async function rdDownload(){const f=U.anaFile,base=(rdClean(U.anaName||"")||"pol
   try{let r;
     if(ext==="docx"){if(!window.JSZip)throw new Error("zip");r=await rdDocx(f)}
     else if(ext==="pdf"){const sc=await rdScanned(f);
-      if(sc.length&&!U.rdScanOk){U.rdBusy=null;U.confirm={msg:`${sc.length} صفحة لا تحوي نصًا قابلًا للاستخراج (ممسوحة ضوئيًا: ${sc.slice(0,12).join("، ")}${sc.length>12?"…":""})، فلا يمكن إخفاء ما فيها آليًا. ستُستبدل بصفحة «محجوبة» في النسخة المنقّاة. راجع الأصل يدويًا أو استخدم OCR قبل مشاركة هذه الصفحات.`,yes:"تصدير مع حجب الصفحات الممسوحة",soft:true,fn:()=>{U.rdScanOk=sc;rdDownload()}};render();return}
+      if(sc.length&&!U.rdScanOk){U.rdBusy=null;U.confirm={msg:`صفحات لا تحوي نصًا قابلًا للاستخراج: ${sc.length} (ممسوحة ضوئيًا: ${sc.slice(0,12).join("، ")}${sc.length>12?"…":""})، فلا يمكن إخفاء ما فيها آليًا. ستُستبدل بصفحة «محجوبة» في النسخة المنقّاة. راجع الأصل يدويًا أو استخدم OCR قبل مشاركة هذه الصفحات.`,yes:"تصدير مع حجب الصفحات الممسوحة",soft:true,fn:()=>{U.rdScanOk=sc;rdDownload()}};render();return}
       const op=(i,t)=>{U.rdBusy=`${i}/${t}`;const b=$("#rd-busy");if(b)b.textContent=U.rdBusy};op.blank=U.rdScanOk||[];U.rdScanOk=null;r=await rdPdf(f,op)}
     else{const t=rdClean(await f.text());r={blob:new Blob(["﻿"+t],{type:"text/plain;charset=utf-8"}),n:1}}
     U.rdBusy=null;render();

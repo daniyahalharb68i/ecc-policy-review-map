@@ -29,7 +29,7 @@ function vGapIndex(){if(window.claude||U.demo)return "";const g=giGaps(),s=stats
      <p class="note" style="margin:0 0 6px">أرقام الضوابط التي حالتها «جزئي» أو «غير ملتزم» (${g.length}):</p>
      <div class="gi-ids" dir="ltr">${g.length?g.map(id=>`<span class="mono">${id}</span>`).join(" "):`<span class="note">لا فجوات</span>`}</div>
      <p class="note" style="margin:8px 0 0">لا يُرسل اسم الجهة، ولا اسمك، ولا نوع الجهة، ولا نصوص أو ملاحظات أو أدلة أو ملفات. لا يمكن ربط الأرقام بجهتك.</p></div>
-     <div class="row" style="margin-top:10px">${last?`<span class="note">شاركت آخر مرة في ${esc(last.at)} (${last.n} فجوة).</span>`:""}<button class="btn" data-act="gishare" ${g.length?"":"disabled"}>${last?"شارك التحديث":"شارك الآن"}</button></div>`
+     <div class="row" style="margin-top:10px">${last?`<span class="note">شاركت آخر مرة في ${esc(last.at)} (${nAr(last.n,"gap","فجوة")}).</span>`:""}<button class="btn" data-act="gishare" ${g.length?"":"disabled"}>${last?"شارك التحديث":"شارك الآن"}</button></div>`
    :`<p class="note">يظهر خيار المشاركة بعد تقييم 10 ضوابط على الأقل (قيّمت ${s.done}).</p>`}</section>`}
 async function giShare(){const g=giGaps();if(!g.length)return;const last=giLast();
   if(last&&last.at===today()){toast("شاركت اليوم بالفعل. شكرًا لك.");return}

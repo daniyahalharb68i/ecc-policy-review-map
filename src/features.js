@@ -47,7 +47,7 @@ function attDel(id,i){const r=(C(id).att||[])[i];if(!r)return;
   U.confirm={msg:`حذف المرفق «${esc(r.name)}»؟`,yes:"حذف",fn:async()=>{try{if(r.aid&&U.assets)await U.assets.delete(r.aid)}catch(e){}try{if(r.lid)await fdbDel(r.lid)}catch(e){}
     const o=S.ctl[id]=S.ctl[id]||{};o.att=(o.att||[]).filter((x,j)=>j!==i);if(!o.att.length)delete o.att;persist("ctl",id);logEv("att",id,{v:"حذف "+r.name});render()}};render()}
 function attBox(id){const L=C(id).att||[],can=canCol("ctl",id);
-  return `<div class="box"><h3>المرفقات (الأدلة) <span class="note">${L.length} ملف</span></h3>
+  return `<div class="box"><h3>المرفقات (الأدلة) <span class="note">${nAr(L.length,"file","ملف")}</span></h3>
   ${L.length?`<ul class="atts">${L.map((r,i)=>`<li><span class="ft">${esc(extOf(r.name))}</span><span class="an">${esc(r.name)}<small>${fmtSize(r.size||0)} · ${esc(r.at||"")}${r.by&&U.names[r.by]?" · "+esc(U.names[r.by]):""}</small></span><button class="btn sm quiet" data-act="attopen" data-id="${id}" data-v="${i}">فتح</button>${can?`<button class="btn sm danger ghost" data-act="attdel" data-id="${id}" data-v="${i}">حذف</button>`:""}</li>`).join("")}</ul>`:`<p class="note" style="margin:0">لا مرفقات بعد. أرفق الوثيقة المعتمدة أو لقطة الشاشة التي تثبت الضابط.</p>`}
   ${can?(U.attBusy===id?`<span class="thinking" style="margin-top:8px"><i></i>جارٍ الرفع…</span>`:`<label class="btn sm ghost attpick">إرفاق ملف (PDF أو صورة${window.claude?"":" أو Word"})<input type="file" data-act="attfile" data-id="${id}" accept="${attAccept()}" hidden></label>`):""}
   ${!CLOUD()?`<p class="note" style="margin:6px 0 0">في النسخة المحلية تُحفظ المرفقات في هذا المتصفح فقط، ولا تدخل في النسخة الاحتياطية JSON.</p>`:""}</div>`}
@@ -71,7 +71,7 @@ async function pdfText(file){const lib=await pdfLib();
 let AR_VOCAB=null;
 function arVocab(){if(AR_VOCAB)return AR_VOCAB;AR_VOCAB=new Set();
   const src=JSON.stringify([typeof ECC!=="undefined"?ECC:0,typeof XDOC!=="undefined"?XDOC:0,typeof GUIDE!=="undefined"?GUIDE:0,typeof CCC_AR!=="undefined"?CCC_AR:0]).replace(/[ً-ْـ]/g,"");
-  for(const w of src.match(/[ء-ي]{2,}/g)||[])AR_VOCAB.add(w);return AR_VOCAB}
+  for(const w of src.match(/[ء-ي]{2,}/g)||[]){AR_VOCAB.add(w);if(/^[وبفلك]ال/.test(w))AR_VOCAB.add(w.slice(1))}return AR_VOCAB}
 function arKnown(x){const V=arVocab(),k=y=>y.length>1&&(V.has(y)||V.has("ال"+y));
   return k(x)||("وبفلك".includes(x[0])&&k(x.slice(1)))||(x.startsWith("لل")&&V.has("ال"+x.slice(2)))}
 function arPdfFix(t){if(!/[ء-ي]/.test(t))return t;

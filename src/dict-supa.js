@@ -251,3 +251,25 @@ Object.assign(I18N.d,{"تخطَّ إلى المحتوى":"Skip to content","تص
 Object.assign(I18N.d,{"حجم العينة":"Sample size","طريقة اختيار العينة":"Sampling method","قارن من لقطة":"Compare from snapshot","قارن إلى لقطة":"Compare to snapshot"});
 
 Object.assign(I18N.d,{"تحليل محفوظ: لم يُتحقق من الاقتباس":"Saved analysis: quote not verified","ابحث في العناصر المخفية":"Search hidden items","يعرض الجدول أول # عنصر من #.":"The table shows the first # of #.","يعرض الجدول أول # عنصر مطابق من #.":"The table shows the first # matching of #.","قيمة":"values","موضعًا":"places"});
+
+Object.assign(I18N.d,{
+"ضوابط موثّقة في السياسات بلا دليل تطبيق: #. هذا أول ما يلتقطه المدقق.":"Controls documented in policy with no evidence of implementation: #. This is the first thing an auditor catches.",
+"وثائق تجاوزت موعد مراجعتها: # (الضابط # يشترط المراجعة على فترات مخطط لها).":"Documents past their review date: # (control # requires review at planned intervals).",
+"فجوات في المرحلة الأولى بلا مسؤول: #.":"Phase-1 gaps without an owner: #.",
+"ضوابط إلزامية لم تُقيَّم بعد: #.":"Mandatory controls not assessed yet: #.",
+"فجوات بلا مسؤول: #":"Gaps without an owner: #",
+"# من # مُقيَّم · المكونات الفرعية: #":"# of # assessed · Subdomains: #",
+"ضوابط مطابقة عبر كل المكونات: #.":"Matching controls across all domains: #.",
+"المخرجات المتوفرة: # من #":"Deliverables available: # of #",
+"مخرجات يتوقعها الدليل الإرشادي الرسمي ولم تتوفر بعد: # من #.":"Deliverables expected by the official guide and not available yet: # of #.",
+"الضوابط المتاحة للعيّنة: #.":"Controls available for sampling: #.",
+"العناصر التي ستُخفى:":"Items to be hidden:",
+"الضوابط المقيّمة: #":"assessed controls: #"
+});
+Object.assign(I18N.d,{
+"ضوابط «ملتزمة» دون أي دليل مسجّل أو مرفق: #. علامة «ملتزم» وحدها لا تكفي المدقق.":"“Compliant” controls with no recorded or attached evidence: #. A “compliant” mark alone won't satisfy an auditor.",
+"أُخفيت من الطلب برموز معلومات حساسة عددها":"Sensitive items replaced with tokens in the request:",
+"، وستُعاد الأسماء الحقيقية في النتيجة على جهازك.":"; the real names are restored in the result on your device."
+});
+Object.assign(I18N.d,{"بلا دليل":"No evidence","مُعلَّم «ملتزم» دون أي دليل مسجّل أو مرفق، والمدقق يطلب الدليل":"Marked “compliant” with no recorded or attached evidence; an auditor will ask for it"});
+Object.assign(I18N.d,{"ممارسات مطبّقة دون توثيق معتمد: #. توثيقها مكسب سريع.":"Practices implemented without approved documentation: #. Documenting them is a quick win."});

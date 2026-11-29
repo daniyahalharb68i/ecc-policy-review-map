@@ -32,3 +32,13 @@ const SHELL_ORIG=[];
 function restoreShell(){SHELL_ORIG.forEach(([n,k,v])=>{if(k==="#text")n.nodeValue=v;else n.setAttribute(k,v)})}
 function setLang(l){restoreShell();U.lang=l;try{localStorage.setItem("ecc_lang",l)}catch(e){}U.repLang=null;render()}
 const aiLang=()=>U.lang==="en"?"\n- Write every output value in clear professional English. Keep control IDs exactly as given.":"";
+
+// Arabic count phrase with number agreement: 1 → «ضابط واحد», 2 → «ضابطان», 3–10 → «3 ضوابط», 11–99 → «11 ضابطًا», 100 → «100 ضابط».
+// English mode: returns "# <legacy>", the form the translation dictionary is keyed on (the Arabic is replaced anyway).
+// force: always Arabic (report text chosen by the report language, not the interface language).
+const AR_NOUN={ctl:["ضابط","ضابطان","ضوابط","ضابطًا",0],gap:["فجوة","فجوتان","فجوات","فجوةً",1],file:["ملف","ملفان","ملفات","ملفًا",0],
+  att:["مرفق","مرفقان","مرفقات","مرفقًا",0],doc:["وثيقة","وثيقتان","وثائق","وثيقةً",1],page:["صفحة","صفحتان","صفحات","صفحةً",1],
+  sub:["مكوّن","مكوّنان","مكوّنات","مكوّنًا",0],snap:["لقطة","لقطتان","لقطات","لقطةً",1],char:["حرف","حرفان","أحرف","حرفًا",0],
+  risk:["خطر","خطران","مخاطر","خطرًا",0],exc:["استثناء","استثناءان","استثناءات","استثناءً",0]};
+function nAr(n,k,legacy,force){const f=AR_NOUN[k];n=+n||0;const s=n.toLocaleString("en");if(U.lang==="en"&&!force)return s+" "+(legacy||f[3]);
+  const r=n%100;if(n===1)return f[0]+(f[4]?" واحدة":" واحد");if(n===2)return f[1];if(r>=3&&r<=10)return s+" "+f[2];if(r>=11)return s+" "+f[3];return s+" "+f[0]}

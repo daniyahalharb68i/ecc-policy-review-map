@@ -12,7 +12,7 @@ function aiExternal(key,input){return new Promise(done=>{
   el.innerHTML=`<div class="aix-card">
    <div class="aix-h"><h2>حلّل بأداة ذكاء اصطناعي من اختيارك</h2><button class="icon-btn" data-aix="x" aria-label="إغلاق">×</button></div>
    <p class="note">الأداة لا تتصل بأي ذكاء اصطناعي. انسخ الطلب، والصقه في المساعد الذي تثق به، ثم الصق رده هنا.</p>
-   <div class="aix-priv ${hidden?"on":""}">${hidden?`<b>${nHidden}</b> معلومة حساسة أُخفيت من الطلب برموز، وستُعاد الأسماء الحقيقية في النتيجة على جهازك.`:`إخفاء المعلومات الحساسة متوقف. فعّله من «محلل السياسات» قبل إرسال بيانات جهتك.`}</div>
+   <div class="aix-priv ${hidden?"on":""}">${hidden?`أُخفيت من الطلب برموز معلومات حساسة عددها <b>${nHidden}</b>، وستُعاد الأسماء الحقيقية في النتيجة على جهازك.`:`إخفاء المعلومات الحساسة متوقف. فعّله من «محلل السياسات» قبل إرسال بيانات جهتك.`}</div>
    <ol class="aix-steps">
     <li><span>انسخ الطلب</span><button class="btn" data-aix="copy">نسخ الطلب</button><details><summary>عرض الطلب قبل نسخه</summary><textarea readonly dir="auto" data-notr>${esc(req)}</textarea></details></li>
     <li><span>افتح المساعد والصق الطلب فيه</span><span class="row">${AI_LINKS.map(([n,u])=>`<a class="btn quiet" href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join("")}</span></li>

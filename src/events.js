@@ -97,11 +97,11 @@ ${SUBS.map(x=>`${x.id}: ${x.ar}`).join("\n")}
 ${(rdOn()?rdClean(U.anaTxt):U.anaTxt).slice(0,30000)}
 >>>
 أعد JSON فقط: {"subs":["2-2"]}`,{modelTier:"quick"});
-  if(r&&Array.isArray(r.subs)){U.anaSel=new Set(r.subs.filter(x=>SUBBY[x]));toast(`اقترح Claude ${U.anaSel.size} مكونًا. راجعها قبل التحليل.`);render()}}
+  if(r&&Array.isArray(r.subs)){U.anaSel=new Set(r.subs.filter(x=>SUBBY[x]));toast(`اقترح Claude ${nAr(U.anaSel.size,"sub","مكونًا")}. راجعها قبل التحليل.`);render()}}
 function anaApply(){const a=U.anaRes;if(!a)return;const by={};(a.res.items||[]).forEach(i=>{const p=BY[i.id]?i.id:i.id.split("-").slice(0,3).join("-");if(!BY[p])return;(by[p]=by[p]||[]).push(i)});
-  const ids=Object.keys(by);U.confirm={msg:`سيُضبط «موثّق» لـ ${ids.length} ضابطًا من نتيجة التحليل، ويُكتب اسم الوثيقة في دليل التوثيق. القيم الحالية لهذه الطبقة ستُستبدل.`,soft:true,yes:"اعتمد",fn:()=>{
+  const ids=Object.keys(by);U.confirm={msg:`سيُضبط «موثّق» لـ ${nAr(ids.length,"ctl")} من نتيجة التحليل، ويُكتب اسم الوثيقة في دليل التوثيق. القيم الحالية لهذه الطبقة ستُستبدل.`,soft:true,yes:"اعتمد",fn:()=>{
     ids.forEach(id=>{const v=by[id].map(i=>i.verdict);const d=v.every(x=>x==="covered")?"y":v.every(x=>x==="missing")?"n":"p";const cl=[...new Set(by[id].map(i=>i.clause).filter(Boolean))].slice(0,3).join("، ");
-      const o=S.ctl[id]=S.ctl[id]||{};o.d=d;o.ev_d=(a.name||"سياسة")+(cl?" — "+cl:"");stampF(o,"d");stampF(o,"ev_d");persist("ctl",id)});logEv("ana","",{v:a.name});toast(`حُدّثت طبقة التوثيق لـ ${ids.length} ضابطًا`)}};render()}
+      const o=S.ctl[id]=S.ctl[id]||{};o.d=d;o.ev_d=(a.name||"سياسة")+(cl?" — "+cl:"");stampF(o,"d");stampF(o,"ev_d");persist("ctl",id)});logEv("ana","",{v:a.name});toast(`حُدّثت طبقة التوثيق لـ ${nAr(ids.length,"ctl")}`)}};render()}
 
 // ===== Other actions =====
 function snapNow(label){const s=stats(CTLS),per={};CTLS.forEach(c=>per[c.id]=dst(c.id));const id=uid();putDoc("snaps",id,{at:today(),label:label||"",comp:s.comp,c:s.c,p:s.p,x:s.x,gaps:gapList().length,paper:s.paper,per})}
@@ -115,7 +115,7 @@ function importJSON(txt){if(String(txt||"").length>50*1024*1024){toast("المح
     Object.entries(o.sub||{}).forEach(([id,v])=>{if(SUBBY[id]&&v.n)N.sub[id]={n:v.n}});if(o.cfg){N.cfg.entity=o.cfg.entity||"";N.cfg.assessor=o.cfg.assessor||"";N.cfg.date=o.cfg.date||""}}
   else{toast("لم نتعرف على صيغة الملف");return}
   {const NS=secSanitize(N);Object.keys(N).forEach(k=>delete N[k]);Object.assign(N,NS)}
-  U.confirm={msg:`سيُستبدل التقييم الحالي بالبيانات المستوردة (${Object.keys(N.ctl).length} ضابطًا).`,yes:"استبدال",fn:()=>{replaceAll(N);logEv("import")}};render()}
+  U.confirm={msg:`سيُستبدل التقييم الحالي بالبيانات المستوردة (${nAr(Object.keys(N.ctl).length,"ctl")}).`,yes:"استبدال",fn:()=>{replaceAll(N);logEv("import")}};render()}
 function replaceAll(N){const old=S;S=N;if(U.db){COLS.forEach(col=>{Object.keys(old[col]).forEach(id=>{if(!N[col][id])persist(col,id)});Object.keys(N[col]).forEach(id=>persist(col,id))});persist("cfg")}saveLocal();toast("تم");render()}
 function demoData(){let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const D=blank();
   Object.assign(D.cfg,{entity:"هيئة النقل الإقليمية (مثال)",assessor:"فريق الحوكمة",date:today(),type:"gov",cond:{cloud:"yes",tp:"yes",web:"yes",dev:"no",intl:"no",byod:"no"}});
@@ -126,7 +126,7 @@ function demoData(){let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;co
 function toggleDemo(){if(U.demo){S=U.real;U.real=null;U.demo=false}else{U.real=S;S=demoData();U.demo=true;const s=stats(CTLS);S.snaps.s3={at:today(),label:"اليوم",comp:s.comp,gaps:gapList().length,paper:s.paper}}U.tab="home";U.confirm=null;render()}
 async function readFile(f){if(!f)return;const n=f.name.toLowerCase();if(!window.claude){const ck=await secCheck(f,"analyzer");if(!ck.ok){toast(ck.why);return}}else if(f.size>25*1024*1024){toast("حجم الملف أكبر من 25 ميجابايت");return}U.anaFile=f;try{if(n.endsWith(".pdf")){toast("جارٍ قراءة ملف PDF…");U.anaTxt=await pdfText(f);if(U.anaTxt.length<200)toast("الملف لا يحوي نصًا قابلًا للقراءة (قد يكون صورًا ممسوحة). الصق النص يدويًا.")}else if(n.endsWith(".docx")){if(!window.JSZip){toast("تعذّر تحميل قارئ ملفات Word. الصق النص يدويًا.");return}
     const z=await JSZip.loadAsync(f);const x=await z.file("word/document.xml").async("string");const t=x.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,p=>p.replace(/<w:tab\/>/g,"\t").replace(/<[^>]+>/g,"")+"\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'");U.anaTxt=t.replace(/\n{3,}/g,"\n\n").trim()}
-   else U.anaTxt=await f.text();if(!U.anaName)U.anaName=f.name.replace(/\.[^.]+$/,"");if(U.anaTxt.length>2000000)U.anaTxt=U.anaTxt.slice(0,2000000);if(!n.endsWith(".pdf"))U.anaScanned=[];U.anaRes=null;render();toast((U.anaScanned&&U.anaScanned.length?`تنبيه: ${U.anaScanned.length} صفحة بلا نص قابل للقراءة (ممسوحة ضوئيًا). `:"")+"قُرئ الملف: "+U.anaTxt.length.toLocaleString("en")+" حرفًا")}catch(e){U.anaFile=null;toast(e&&e.name==="PasswordException"?"ملف PDF محمي بكلمة مرور. أزل الحماية ثم أعد رفعه.":"الملف تالف أو لا يمكن قراءته. الصق النص يدويًا.")}}
+   else U.anaTxt=await f.text();if(!U.anaName)U.anaName=f.name.replace(/\.[^.]+$/,"");if(U.anaTxt.length>2000000)U.anaTxt=U.anaTxt.slice(0,2000000);if(!n.endsWith(".pdf"))U.anaScanned=[];U.anaRes=null;render();toast((U.anaScanned&&U.anaScanned.length?`تنبيه: صفحات بلا نص قابل للقراءة (ممسوحة ضوئيًا): ${U.anaScanned.length}. `:"")+"قُرئ الملف: "+U.anaTxt.length.toLocaleString("en")+" حرفًا")}catch(e){U.anaFile=null;toast(e&&e.name==="PasswordException"?"ملف PDF محمي بكلمة مرور. أزل الحماية ثم أعد رفعه.":"الملف تالف أو لا يمكن قراءته. الصق النص يدويًا.")}}
 function go(id){const c=BY[id]||null,s=c?c.sub:id;if(!SUBBY[s])return;U.tab="review";U.q="";U.f="all";U.dom=SUBBY[s].dom;U.open[s]=true;if(c)U.open[id]=true;render();setTimeout(()=>{const e=document.getElementById(c?"c-"+id:"s-"+s);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},40)}
 
 // ===== Event wiring =====
@@ -189,8 +189,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(
   case "fwclr":U.confirm={msg:"حذف كل العلاقات المستوردة؟",yes:"حذف",fn:()=>Object.keys(S.fw).forEach(k=>putDoc("fw",k,null))};render();break;
   case "snap":snapNow($("#sn-l").value.trim());logEv("snap");toast("حُفظت اللقطة");render();break;
   case "sndel":U.confirm={msg:"حذف هذه اللقطة؟",yes:"حذف",fn:()=>putDoc("snaps",id,null)};render();break;
-  case "dlrep":save(`ECC-report-${today()}.html`,`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مراجعة ECC</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"></head><body style="padding:24px">${reportHTML()}</body></html>`,"text/html");break;
-  case "dljson":{const n=typeof attCount==="function"?attCount():0;const go=()=>save(`ECC-backup-${today()}.json`,JSON.stringify(S,null,1),"application/json");if(n&&!window.claude){U.confirm={msg:`نسخة JSON لا تشمل ${n} مرفقًا محفوظًا في هذا المتصفح، ولا تُشفَّر. للنسخة الكاملة استخدم «حفظ نسخة مشفّرة».`,yes:"نزّلها رغم ذلك",soft:true,fn:go};render()}else go();break}
+  case "dlrep":save(`ECC-report-${today()}.html`,`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مراجعة ECC</title></head><body style="padding:24px">${reportHTML()}</body></html>`,"text/html");break;
+  case "dljson":{const n=typeof attCount==="function"?attCount():0;const go=()=>save(`ECC-backup-${today()}.json`,JSON.stringify(S,null,1),"application/json");if(n&&!window.claude){U.confirm={msg:`نسخة JSON لا تشمل المرفقات المحفوظة في هذا المتصفح (${nAr(n,"att")})، ولا تُشفَّر. للنسخة الكاملة استخدم «حفظ نسخة مشفّرة».`,yes:"نزّلها رغم ذلك",soft:true,fn:go};render()}else go();break}
   case "imp":importJSON($("#imp").value);break;
   case "demo":toggleDemo();break;
   case "reset":U.confirm={msg:"مسح كل بيانات التقييم نهائيًا؟ لا يمكن التراجع.",yes:"مسح نهائي",fn:()=>{replaceAll(blank());logEv("reset")}};render();break;
