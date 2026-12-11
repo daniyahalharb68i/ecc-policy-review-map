@@ -75,6 +75,12 @@ await test("كل الأنماط تُكتشف وتُخفى",()=>{fresh({entity:""
   ["ahmed.salem","0551234567","1012345678","SA4420000001234567891234","10.20.30.40","fs01","EMP-10234","خالد بن سعد"].forEach(x=>ok(!c.includes(x),"leaked: "+x))});
 await test("اسم الجهة وكلمات المستخدم تُخفى بالاسم الذي اختاره",()=>{fresh({entity:"هيئة النقل"});U.rd.terms=[{val:"نواة",label:"النظام المالي"}];
   const c=rdClean("نظام نواة في هيئة النقل");ok(c.includes("[النظام المالي]")&&c.includes("[الجهة]")&&!c.includes("نواة"),c)});
+await test("اللقب المختصر يبدأ كلمة: «عن بعد. يجب» ليس اسم شخص، و«أ. خالد العتيبي» اسم",()=>{fresh({entity:""});
+  const c=rdClean("الدخول عن بعد. يجب إجراء النسخ يوميًا. المسؤول أ. خالد العتيبي");ok(c.includes("يجب إجراء النسخ")&&!c.includes("خالد العتيبي"),c)});
+await test("الواجهة الإنجليزية: حالة الحفظ وملف CSV مترجمان",()=>{fresh(fullScope);S.ctl["1-1-1"]={d:"n",i:"n"};U.lang="en";U.savedAt=new Date(2026,0,1,9,5);U.saveErr=false;
+  try{render();paintSync();ok(/Saved in this browser · 09:05/.test(($("#sync")||{}).textContent||""),($("#sync")||{}).textContent);
+    let out="";const sv=save;save=(n,d)=>{out=d};try{csv()}finally{save=sv}ok(!/[\u0600-\u06FF]/.test(out.split("\r\n")[0])&&/Applicability/.test(out),out.slice(0,200))}
+  finally{U.lang="ar";render()}});
 await test("الذاكرة المؤقتة: تغيير معلومة في منتصف النص بالطول نفسه لا يُفلت",()=>{fresh({entity:""});
   const pad="أ".repeat(300),t1=pad+" ahmed@aaaa.gov.sa "+pad,t2=pad+" sarah@bbbb.gov.sa "+pad;eq(t1.length,t2.length);
   ok(!rdClean(t1).includes("ahmed@"));const c2=rdClean(t2);ok(!c2.includes("sarah@"),"second secret leaked: "+c2.slice(295,330))});
