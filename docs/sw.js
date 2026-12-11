@@ -1,6 +1,6 @@
 // ECC Policy Review Map — offline support. Caches the app and its libraries so it opens without internet.
 // Nothing the user enters passes through here: assessment data lives in the browser storage, not in this cache.
-const CACHE="ecc-map-v8"; // v3: old caches (which could hold opaque copies of libraries) are deleted on activation
+const CACHE="ecc-map-v9"; // v3: old caches (which could hold opaque copies of libraries) are deleted on activation
 const CORE=["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./fonts/fonts.css","./vendor/jszip-3.10.2.min.js","./vendor/html2canvas-pro-2.6.5.min.js","./vendor/jspdf-4.2.1.umd.min.js","./vendor/pdf-6.5.438.min.mjs","./vendor/pdf.worker-6.5.438.min.mjs"];
 const LIBS=[
   "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js",
