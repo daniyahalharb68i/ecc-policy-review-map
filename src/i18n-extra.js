@@ -334,7 +334,7 @@ Object.assign(I18N.d,{
 "لم يُحدد بعد":"Not yet determined",
 "لم يُحفظ آخر تعديل":"Last change not saved",
 "مقفل":"Locked",
-"محفوظ في هذا المتصفح · #:#":"Saved in this browser · #:#",
+"محفوظ في هذا المتصفح · #":"Saved in this browser · #",
 "النتائج أولية.":"Preliminary results.",
 "لم يُحدَّد نوع الجهة":"The entity type isn't set",
 "بقي # من أسئلة الانطباق":"# applicability questions remain",

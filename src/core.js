@@ -137,7 +137,7 @@ function startDb(db){U.db=db;U.sync="live";let got=0;const tm=setTimeout(()=>{if
 const editing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 function softRender(){if(editing()){U.dirty=true;return}render()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(U.dirty&&!editing()){U.dirty=false;render()}},0));
-function paintSync(){const e=$("#sync");if(!e)return;const m=U.demo?["warn","وضع المثال — لا يُحفظ شيء"]:U.db?(U.sync==="live"?["live","محفوظ في قاعدة البيانات"]:["warn","قاعدة البيانات لا تستجيب"]):(window.claude?["warn","غير متصل بقاعدة البيانات"]:U.saveErr?["bad","لم يُحفظ آخر تعديل"]:U.locked?["warn","مقفل"]:["",U.savedAt?"محفوظ في هذا المتصفح · "+U.savedAt.toTimeString().slice(0,5):"محفوظ في هذا المتصفح فقط"]);e.className="sync "+m[0];e.innerHTML=`<i></i><span class="rf-txt">${m[1]}</span>`}
+function paintSync(){const e=$("#sync");if(!e)return;const m=U.demo?["warn","وضع المثال — لا يُحفظ شيء"]:U.db?(U.sync==="live"?["live","محفوظ في قاعدة البيانات"]:["warn","قاعدة البيانات لا تستجيب"]):(window.claude?["warn","غير متصل بقاعدة البيانات"]:U.saveErr?["bad","لم يُحفظ آخر تعديل"]:U.locked?["warn","مقفل"]:["",U.savedAt?"محفوظ في هذا المتصفح · "+U.savedAt.toTimeString().slice(0,5):"محفوظ في هذا المتصفح فقط"]);e.className="sync "+m[0];e.innerHTML=`<i></i><span class="rf-txt">${esc(tr(m[1]))}</span>`}
 
 // Plain browser download, used when the page runs as a standalone file (no Claude viewer).
 function dlFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
