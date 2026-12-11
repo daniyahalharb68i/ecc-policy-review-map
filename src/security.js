@@ -84,11 +84,11 @@ async function lockEnable(pw){if(pw.length<10){toast("كلمة المرور 10 �
   const salt=crypto.getRandomValues(new Uint8Array(16)),iter=600000;U.lockKey=await lkDerive(pw,salt,iter);
   const chk=await lkEnc(new TextEncoder().encode("ECC-LOCK-OK"));
   for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v instanceof Blob)await fdbRawPut(k,await secWrapPut(v))}
-  localStorage.setItem(LOCK_META,JSON.stringify({v:1,salt:b64(salt),iter,chk:{iv:b64(chk.iv),ct:b64(chk.ct)}}));
+  localStorage.removeItem("ecc_lock_skip");localStorage.setItem(LOCK_META,JSON.stringify({v:1,salt:b64(salt),iter,chk:{iv:b64(chk.iv),ct:b64(chk.ct)}}));
   secSave();await lkBusy;U.locked=false;lkTouch();toast("فُعّلت الحماية. بيانات التقييم والملفات مشفّرة الآن على هذا الجهاز.");render();return true}
 async function lockDisable(){if(!U.lockKey)return;
   for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v&&v.__enc)await fdbRawPut(k,await secUnwrapGet(v))}
-  localStorage.removeItem(LOCK_META);localStorage.removeItem(LK_ENC);U.lockKey=null;
+  localStorage.removeItem(LOCK_META);localStorage.removeItem(LK_ENC);U.lockKey=null;try{localStorage.setItem("ecc_lock_skip","1")}catch(e){}
   try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}rdSave();toast("أُلغيت الحماية بكلمة المرور.");render()}
 async function lockOpen(pw){const m=lockMeta();if(!m)return false;
   try{const key=await lkDerive(pw,ub64(m.salt),m.iter);const ok=new TextDecoder().decode(await lkDec(ub64(m.chk.iv),ub64(m.chk.ct),key));if(ok!=="ECC-LOCK-OK")return false;
@@ -139,7 +139,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-sec]");if(
   else if(a==="bkenc")bkEncrypted()});
 function vSecurity(){if(window.claude)return "";const on=!!lockMeta();
   return `<section class="card c12" id="security"><h2>حماية البيانات على هذا الجهاز</h2>
-   <p class="lead">بيانات التقييم محفوظة في متصفحك. فعّل الحماية لتُشفَّر (AES-256) بكلمة مرور لا تُحفظ في أي مكان، فلا يقرؤها من يفتح هذا المتصفح بعدك. تُقفل الأداة تلقائيًا بعد 15 دقيقة دون استخدام.</p>
+   <p class="lead">بيانات التقييم محفوظة في متصفحك. الحماية مفعّلة افتراضيًا، فتُشفَّر البيانات (AES-256) بكلمة مرور لا تُحفظ في أي مكان، فلا يقرؤها من يفتح هذا المتصفح بعدك. تُقفل الأداة تلقائيًا بعد 15 دقيقة دون استخدام.</p>
    ${on?`<div class="row"><span class="pill s-c">الحماية مفعّلة</span><button class="btn" data-sec="locknow">قفل الآن</button><button class="btn quiet" data-sec="lockoff">إلغاء الحماية</button></div>`
      :`<div class="ts-pw" style="max-width:420px"><input id="lk-pw" type="password" autocomplete="new-password" placeholder="كلمة مرور جديدة (10 أحرف على الأقل)"><input id="lk-pw2" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
        <div class="row" style="margin-top:8px"><button class="btn" data-sec="lockon">تفعيل الحماية بكلمة مرور</button></div>
@@ -147,3 +147,25 @@ function vSecurity(){if(window.claude)return "";const on=!!lockMeta();
    <details style="margin-top:12px"><summary>مسح كل بيانات الأداة من هذا الجهاز</summary><p class="note">يحذف التقييم، والمرفقات، وكلمات الإخفاء، وإعدادات الفريق من هذا المتصفح. استخدمه عند تسليم الجهاز أو الانتهاء من العمل على جهاز مشترك.</p><button class="btn danger ghost" data-sec="wipe">مسح نهائي من هذا الجهاز</button></details></section>`}
 // show the lock screen on start if the data is protected
 if(U.locked){const go=()=>lockShow();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else setTimeout(go,0)}
+// ---------- 6) Protection on by default: first run asks for a password before any data is saved ----------
+// Turning it off is an explicit choice ("continue without encryption"), remembered on this device until a full wipe.
+const LOCK_SKIP="ecc_lock_skip";
+const lockSetupNeeded=()=>!window.claude&&!lockMeta()&&localStorage.getItem(LOCK_SKIP)!=="1";
+function lockSetupShow(msg){let el=document.getElementById("lockov");if(!el){el=document.createElement("div");el.id="lockov";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el)}
+  const had=!!localStorage.getItem(LK);
+  el.innerHTML=`<form class="lock-card" data-lksetup><img src="${LOGO_MARK}" alt="" width="56" height="56"><h2>اختر كلمة مرور لحماية التقييم</h2>
+   <p class="note">${had?"بيانات التقييم محفوظة الآن في هذا المتصفح دون تشفير. الحماية صارت مفعّلة افتراضيًا: اختر كلمة مرور لتشفير التقييم والملفات (AES-256).":"تُشفَّر بيانات التقييم والملفات على هذا الجهاز (AES-256) بكلمة مرور لا تُحفظ في أي مكان، وتُقفل الأداة تلقائيًا بعد 15 دقيقة دون استخدام."}</p>
+   <input id="lks-pw" type="password" autocomplete="new-password" placeholder="كلمة مرور جديدة (10 أحرف على الأقل)" aria-label="كلمة مرور جديدة" required minlength="10">
+   <input id="lks-pw2" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" aria-label="أعد كتابة كلمة المرور" required minlength="10">
+   ${msg?`<p class="lock-msg" role="alert">${esc(msg)}</p>`:""}
+   <p class="note"><b>تنبيه:</b> لا يمكن استرجاع البيانات المشفّرة إن نسيت كلمة المرور. احفظ نسخة احتياطية مشفّرة بانتظام.</p>
+   <button class="btn" type="submit">تفعيل الحماية</button>
+   <details class="lock-forgot"><summary>المتابعة دون تشفير</summary><p class="note">ستُحفظ بيانات التقييم والملفات في هذا المتصفح نصًا واضحًا، ويقرؤها من يفتح المتصفح بعدك. لا يُنصح بذلك على الأجهزة المشتركة. يمكنك تفعيل الحماية لاحقًا من «حماية البيانات».</p><button type="button" class="btn quiet" data-lkskip>المتابعة دون تشفير</button></details></form>`;
+  applyLang(el);el.dir=U.lang==="en"?"ltr":"rtl";setTimeout(()=>{const p=document.getElementById("lks-pw");if(p)p.focus()},30)}
+const lockSetupClose=()=>{const el=document.getElementById("lockov");if(el)el.remove()};
+document.addEventListener("submit",async e=>{if(!e.target.closest("[data-lksetup]"))return;e.preventDefault();
+  const p=($("#lks-pw")||{}).value||"",q=($("#lks-pw2")||{}).value||"";
+  if(p.length<10){lockSetupShow("كلمة المرور 10 أحرف على الأقل");return}if(p!==q){lockSetupShow("كلمتا المرور غير متطابقتين");return}
+  if(await lockEnable(p))lockSetupClose()});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-lkskip]"))return;try{localStorage.setItem(LOCK_SKIP,"1")}catch(x){}lockSetupClose();toast("تعمل الأداة دون تشفير. يمكنك تفعيل الحماية من «حماية البيانات».")});
+if(!U.locked&&lockSetupNeeded()&&!window.__TEST__){const go=()=>lockSetupShow();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else setTimeout(go,0)}
