@@ -111,6 +111,10 @@ await test("التشفير مفعّل افتراضيًا: شاشة كلمة ال
   await new Promise(r=>setTimeout(r,50));ok(!lockMeta(),"enabled with mismatched passwords");ok(document.querySelector("#lockov .lock-msg"),"no mismatch message");
   await quiet(()=>document.querySelector("[data-lkskip]").click());ok(!document.getElementById("lockov"),"screen not closed");ok(!lockSetupNeeded(),"opt-out not remembered");
   await quiet(()=>lockEnable("Strong-pass-2026"));eq(localStorage.getItem("ecc_lock_skip"),null);await quiet(()=>lockDisable());eq(localStorage.getItem("ecc_lock_skip"),"1")});
+await test("تفعيل الحماية يشفّر النسخ التلقائية الموجودة، وإلغاؤها يعيدها كما كانت",async()=>{fresh(fullScope);S.cfg.entity="جهة سرية";S.ctl["1-1-1"]={d:"y",i:"y"};
+  const k=AB_PREFIX+"9999999999999";await fdbOp("readwrite",s=>s.put({at:"2026-12-11T10:00:00Z",n:1,data:JSON.stringify(S)},k));
+  await quiet(()=>lockEnable("Strong-pass-2026"));const v=await fdbOp("readonly",s=>s.get(k));ok(v&&v.data&&v.data.__enc,"backup not encrypted");ok(!JSON.stringify(v).includes("سرية"),"plain text left");
+  await quiet(()=>lockDisable());const w=await fdbOp("readonly",s=>s.get(k));eq(typeof w.data,"string");ok(w.data.includes("جهة سرية"),"backup not restored");await fdbOp("readwrite",s=>s.delete(k))});
 
 await test("كل مكتبة خارجية لها بصمة سلامة (SRI)",()=>{[...PDF_LIBS,PDFJS+"pdf.min.mjs",PDFJS+"pdf.worker.min.mjs",GC_JS,"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"].forEach(u=>ok(/^sha384-/.test(SRI[u]||""),"no SRI: "+u))});
 await test("كل مكتبة لها مصدر بديل، والمصدر المُخترق يُرفض ويُحمَّل الملف السليم من البديل",async()=>{

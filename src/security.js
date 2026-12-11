@@ -83,11 +83,13 @@ async function fdbRawPut(k,v){return fdbOp("readwrite",s=>s.put(v,k))}
 async function lockEnable(pw){if(pw.length<10){toast("كلمة المرور 10 أحرف على الأقل");return false}
   const salt=crypto.getRandomValues(new Uint8Array(16)),iter=600000;U.lockKey=await lkDerive(pw,salt,iter);
   const chk=await lkEnc(new TextEncoder().encode("ECC-LOCK-OK"));
-  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v instanceof Blob)await fdbRawPut(k,await secWrapPut(v))}
+  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v instanceof Blob)await fdbRawPut(k,await secWrapPut(v));
+    else if(String(k).startsWith(AB_PREFIX)&&v&&typeof v.data==="string"){const e=await lkEnc(new TextEncoder().encode(v.data));await fdbRawPut(k,Object.assign({},v,{data:{__enc:1,iv:e.iv,ct:e.ct}}))}}
   localStorage.removeItem("ecc_lock_skip");localStorage.setItem(LOCK_META,JSON.stringify({v:1,salt:b64(salt),iter,chk:{iv:b64(chk.iv),ct:b64(chk.ct)}}));
   secSave();await lkBusy;U.locked=false;lkTouch();toast("فُعّلت الحماية. بيانات التقييم والملفات مشفّرة الآن على هذا الجهاز.");render();return true}
 async function lockDisable(){if(!U.lockKey)return;
-  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v&&v.__enc)await fdbRawPut(k,await secUnwrapGet(v))}
+  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v&&v.__enc)await fdbRawPut(k,await secUnwrapGet(v));
+    else if(String(k).startsWith(AB_PREFIX)&&v&&v.data&&v.data.__enc)await fdbRawPut(k,Object.assign({},v,{data:new TextDecoder().decode(await lkDec(v.data.iv,v.data.ct))}))}
   localStorage.removeItem(LOCK_META);localStorage.removeItem(LK_ENC);U.lockKey=null;try{localStorage.setItem("ecc_lock_skip","1")}catch(e){}
   try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}rdSave();toast("أُلغيت الحماية بكلمة المرور.");render()}
 async function lockOpen(pw){const m=lockMeta();if(!m)return false;
@@ -162,7 +164,8 @@ function lockSetupShow(msg){let el=document.getElementById("lockov");if(!el){el=
    <button class="btn" type="submit">تفعيل الحماية</button>
    <details class="lock-forgot"><summary>المتابعة دون تشفير</summary><p class="note">ستُحفظ بيانات التقييم والملفات في هذا المتصفح نصًا واضحًا، ويقرؤها من يفتح المتصفح بعدك. لا يُنصح بذلك على الأجهزة المشتركة. يمكنك تفعيل الحماية لاحقًا من «حماية البيانات».</p><button type="button" class="btn quiet" data-lkskip>المتابعة دون تشفير</button></details></form>`;
   applyLang(el);el.dir=U.lang==="en"?"ltr":"rtl";setTimeout(()=>{const p=document.getElementById("lks-pw");if(p)p.focus()},30)}
-const lockSetupClose=()=>{const el=document.getElementById("lockov");if(el)el.remove()};
+const lockSetupClose=()=>{const el=document.getElementById("lockov");if(el)el.remove();
+  try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!window.__TEST__)setTimeout(startTour,300)}catch(e){}};
 document.addEventListener("submit",async e=>{if(!e.target.closest("[data-lksetup]"))return;e.preventDefault();
   const p=($("#lks-pw")||{}).value||"",q=($("#lks-pw2")||{}).value||"";
   if(p.length<10){lockSetupShow("كلمة المرور 10 أحرف على الأقل");return}if(p!==q){lockSetupShow("كلمتا المرور غير متطابقتين");return}

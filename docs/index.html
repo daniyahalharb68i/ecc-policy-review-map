@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g3FyX9f36WWq6XuAqezJA6W0XWz/GB+bnq5hdXZ2zLo=' 'sha256-w9yh08DZxci4MEmlLWl4si+L/pqx21PQ/dqBhW0QnOQ=' 'sha256-9DNZgFo8yPkHi5KZrb60M+RQ3J6U6lK5HvF3yqKbg38=' https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.5/dist/html2canvas-pro.min.js https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs https://gc.zgo.at/count.v4.js https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js https://unpkg.com/html2canvas-pro@2.6.5/dist/html2canvas-pro.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://ecc-map.goatcounter.com; connect-src 'self' https://ecc-map.goatcounter.com https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="ecc-vendor" content="vendor/"><script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>خارطة مراجعة سياسات ECC</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g3FyX9f36WWq6XuAqezJA6W0XWz/GB+bnq5hdXZ2zLo=' 'sha256-w9yh08DZxci4MEmlLWl4si+L/pqx21PQ/dqBhW0QnOQ=' 'sha256-ri8yzkuL6SmhX5VhFR3CcLatj3qlfBJLjcqdoJoMvW4=' https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.5/dist/html2canvas-pro.min.js https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs https://gc.zgo.at/count.v4.js https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js https://unpkg.com/html2canvas-pro@2.6.5/dist/html2canvas-pro.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://ecc-map.goatcounter.com; connect-src 'self' https://ecc-map.goatcounter.com https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="ecc-vendor" content="vendor/"><script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location.href=window.self.location.href}catch(e){}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>خارطة مراجعة سياسات ECC</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="author" content="Daniyah Alharbi">
 <meta name="copyright" content="© 2026 Daniyah Alharbi">
@@ -3222,11 +3222,13 @@ async function fdbRawPut(k,v){return fdbOp("readwrite",s=>s.put(v,k))}
 async function lockEnable(pw){if(pw.length<10){toast("كلمة المرور 10 أحرف على الأقل");return false}
   const salt=crypto.getRandomValues(new Uint8Array(16)),iter=600000;U.lockKey=await lkDerive(pw,salt,iter);
   const chk=await lkEnc(new TextEncoder().encode("ECC-LOCK-OK"));
-  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v instanceof Blob)await fdbRawPut(k,await secWrapPut(v))}
+  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v instanceof Blob)await fdbRawPut(k,await secWrapPut(v));
+    else if(String(k).startsWith(AB_PREFIX)&&v&&typeof v.data==="string"){const e=await lkEnc(new TextEncoder().encode(v.data));await fdbRawPut(k,Object.assign({},v,{data:{__enc:1,iv:e.iv,ct:e.ct}}))}}
   localStorage.removeItem("ecc_lock_skip");localStorage.setItem(LOCK_META,JSON.stringify({v:1,salt:b64(salt),iter,chk:{iv:b64(chk.iv),ct:b64(chk.ct)}}));
   secSave();await lkBusy;U.locked=false;lkTouch();toast("فُعّلت الحماية. بيانات التقييم والملفات مشفّرة الآن على هذا الجهاز.");render();return true}
 async function lockDisable(){if(!U.lockKey)return;
-  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v&&v.__enc)await fdbRawPut(k,await secUnwrapGet(v))}
+  for(const k of await fdbAllKeys()){const v=await fdbRaw(k);if(v&&v.__enc)await fdbRawPut(k,await secUnwrapGet(v));
+    else if(String(k).startsWith(AB_PREFIX)&&v&&v.data&&v.data.__enc)await fdbRawPut(k,Object.assign({},v,{data:new TextDecoder().decode(await lkDec(v.data.iv,v.data.ct))}))}
   localStorage.removeItem(LOCK_META);localStorage.removeItem(LK_ENC);U.lockKey=null;try{localStorage.setItem("ecc_lock_skip","1")}catch(e){}
   try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}rdSave();toast("أُلغيت الحماية بكلمة المرور.");render()}
 async function lockOpen(pw){const m=lockMeta();if(!m)return false;
@@ -3301,7 +3303,8 @@ function lockSetupShow(msg){let el=document.getElementById("lockov");if(!el){el=
    <button class="btn" type="submit">تفعيل الحماية</button>
    <details class="lock-forgot"><summary>المتابعة دون تشفير</summary><p class="note">ستُحفظ بيانات التقييم والملفات في هذا المتصفح نصًا واضحًا، ويقرؤها من يفتح المتصفح بعدك. لا يُنصح بذلك على الأجهزة المشتركة. يمكنك تفعيل الحماية لاحقًا من «حماية البيانات».</p><button type="button" class="btn quiet" data-lkskip>المتابعة دون تشفير</button></details></form>`;
   applyLang(el);el.dir=U.lang==="en"?"ltr":"rtl";setTimeout(()=>{const p=document.getElementById("lks-pw");if(p)p.focus()},30)}
-const lockSetupClose=()=>{const el=document.getElementById("lockov");if(el)el.remove()};
+const lockSetupClose=()=>{const el=document.getElementById("lockov");if(el)el.remove();
+  try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!window.__TEST__)setTimeout(startTour,300)}catch(e){}};
 document.addEventListener("submit",async e=>{if(!e.target.closest("[data-lksetup]"))return;e.preventDefault();
   const p=($("#lks-pw")||{}).value||"",q=($("#lks-pw2")||{}).value||"";
   if(p.length<10){lockSetupShow("كلمة المرور 10 أحرف على الأقل");return}if(p!==q){lockSetupShow("كلمتا المرور غير متطابقتين");return}
@@ -3583,6 +3586,6 @@ render();
 
 sbStart();
 // first visit: intro tour
-setTimeout(()=>{try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!U.locked&&!document.getElementById("sbauth"))startTour()}catch(e){}},1400);
+setTimeout(()=>{try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!U.locked&&!document.getElementById("lockov")&&!document.getElementById("sbauth"))startTour()}catch(e){}},1400);
 </script>
 </body></html>

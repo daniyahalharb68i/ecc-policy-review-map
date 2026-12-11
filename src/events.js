@@ -232,4 +232,4 @@ render();
 
 sbStart();
 // first visit: intro tour
-setTimeout(()=>{try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!U.locked&&!document.getElementById("sbauth"))startTour()}catch(e){}},1400);
+setTimeout(()=>{try{if(!localStorage.getItem("ecc_tour_done")&&!U.demo&&!U.locked&&!document.getElementById("lockov")&&!document.getElementById("sbauth"))startTour()}catch(e){}},1400);
