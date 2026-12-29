@@ -1,6 +1,7 @@
 // Interface translations (Arabic → English) added after the main dictionary (i18n-dict.js).
 // Formerly dict-supa.js; entries for the removed sign-in, invitations and platform dashboard were dropped.
 Object.assign(I18N.d,{
+"# ضوابط و# ضابطًا فرعيًا":"# controls and # subcontrols",
 "نشط آخر # أيام":"Active, last # days",
 "نشط آخر # يومًا":"Active, last # days",
 "جهة":"Entities",

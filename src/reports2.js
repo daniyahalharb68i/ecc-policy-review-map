@@ -6,13 +6,13 @@ const curPer=Object.assign(id=>dst(id),{snap:false});
 // ---------- results by main domain (home) ----------
 function vDomainDist(){const D=domStats(curPer);if(!D.some(d=>d.done))return "";
   return `<section class="card c12"><h2>${LX("توزيع النتائج حسب المكونات الأساسية","Results by main domain")}</h2>
-   <div class="ddist">${D.map(d=>`<div class="dd-row"><span class="dd-n"><b>${d.id}.</b> ${esc(d.name)}</span><span class="dd-bar"><i style="width:${d.comp??0}%"></i></span><span class="num dd-v">${d.comp==null?"—":d.comp+"%"}</span></div>`).join("")}</div>
+   <div class="ddist">${D.map(d=>`<div class="dd-row"><span class="dd-n"><b>${d.id}.</b> ${esc(d.name)}</span>${sbarFull(stats(ECC.find(x=>x.id===d.id).subs.flatMap(x=>x.c)))}<span class="num dd-v">${d.comp==null?"—":d.comp+"%"}</span></div>`).join("")}</div>${LEG}
    <div class="tw" style="margin-top:12px"><table><thead><tr><th>${LX("المكوّن","Domain")}</th><th>${LX("منطبق","Applicable")}</th><th>${LX("مُقيَّم","Assessed")}</th><th>${LX("ملتزم","Compliant")}</th><th>${LX("جزئي","Partial")}</th><th>${LX("غير ملتزم","Non-compliant")}</th><th>${LX("لم يُقيَّم","Not assessed")}</th><th>${LX("التزام ورقي","Paper")}</th><th>${LX("الالتزام","Compliance")}</th></tr></thead>
    <tbody>${D.map(d=>`<tr><td><b>${d.id}.</b> ${esc(d.name)}</td><td class="num">${d.app}</td><td class="num">${d.done}</td><td class="num">${d.c}</td><td class="num">${d.p}</td><td class="num">${d.x}</td><td class="num">${d.none}</td><td class="num">${d.paper||"—"}</td><td class="num"><b>${d.comp==null?"—":d.comp+"%"}</b></td></tr>`).join("")}</tbody></table></div></section>`}
 // ---------- highest-risk controls (home) ----------
 function vTopRisks(){const R=riskRows().slice(0,10);if(!R.length)return "";
   return `<section class="card c12"><h2>${LX("الضوابط الأعلى خطورة","Highest-risk controls")} <span class="tag meth">${LX("الدرجة: منهجية الأداة","Score: tool method")}</span><span class="act"><button class="btn sm ghost" data-act="tab" data-v="risk">${LX("سجل المخاطر كاملًا","Full risk register")}</button></span></h2>
-   <div class="tw"><table><thead><tr><th>#</th><th>${LX("الضابط","Control")}</th><th>${LX("الخطر","Risk")}</th><th>${LX("الدرجة","Score")}</th><th>${LX("الحالة","Status")}</th><th>${LX("المسؤول","Owner")}</th></tr></thead>
+   <div class="tw"><table class="risktbl"><thead><tr><th>#</th><th>${LX("الضابط","Control")}</th><th>${LX("الخطر","Risk")}</th><th>${LX("الدرجة","Score")}</th><th>${LX("الحالة","Status")}</th><th>${LX("المسؤول","Owner")}</th></tr></thead>
    <tbody>${R.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${idb(r.id)}</td><td>${esc(shortT(r.stmt,120))}${r.exc?` <span class="flag exc">${LX("مستثنى","Excepted")}</span>`:""}</td><td class="nw"><span class="sev ${r.lvl[0]}">${r.s} · ${r.lvl[1]}</span></td><td>${pill(dst(r.id))}</td><td class="nw">${esc(r.own||"—")}</td></tr>`).join("")}</tbody></table></div></section>`}
 // ---------- comparison between periods: snapshots or the current state ----------
 const snapGet=k=>k==="__now"?{at:today(),label:LX("الوضع الحالي","Current state"),per:Object.fromEntries(CTLS.map(c=>[c.id,dst(c.id)]))}:S.snaps[k];
