@@ -44,7 +44,7 @@ function renderNav(){const g=gapList().filter(x=>x.ph===1).length,late=Object.va
   paintSync()}
 function render(){U._rc={};U._inRender=true;try{renderInner()}finally{U._inRender=false;U._rc={}}}
 function renderInner(){
-  const y=window.scrollY;renderNav();const h=HEAD[U.tab];$("#ptitle").textContent=h[0];$("#psub").textContent=h[1];{const L=NAV.flatMap(g=>g[1].map(x=>[x[0],g[0]])),i=L.findIndex(x=>x[0]===U.tab),pe=$("#peye");if(pe)pe.innerHTML=i<0?"":`${esc(L[i][1])}<span class="num" dir="ltr">${String(i+1).padStart(2,"0")} — ${String(L.filter(x=>x[0]!=="admin").length).padStart(2,"0")}</span>`}
+  const y=window.scrollY;renderNav();const h=HEAD[U.tab];$("#ptitle").textContent=h[0];$("#psub").textContent=h[1];
   const V={home:vHome,scope:vScope,review:vReview,ana:vAna,road:vRoad,audit:vAudit,docs:vDocs,map:vMap,snaps:vSnaps,report:vReport,team:vTeam,risk:vRisk}[U.tab];
   let top="";if(U.demo)top+=`<div class="banner demo"><span><b>وضع المثال.</b> بيانات توضيحية لجهة افتراضية، لا تُحفظ ولا تمسّ تقييمك.</span><button class="btn sm quiet" data-act="demo">العودة إلى تقييمي</button></div>`;
   if(!U.demo&&U.db&&U.localCopy&&!U.localDone&&!Object.keys(S.ctl).length)top+=`<div class="banner info"><span>وجدنا تقييمًا محفوظًا في هذا المتصفح من قبل. هل تنقله إلى التخزين المشترك؟</span><span class="row"><button class="btn sm" data-act="pushlocal">نقل البيانات</button><button class="btn sm quiet" data-act="droplocal">تجاهل</button></span></div>`;
@@ -74,9 +74,30 @@ function countUp(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
 const SEV=sc=>sc>=9?["crit","حرجة"]:sc>=7?["high","عالية"]:sc>=5?["mod","متوسطة"]:["low","منخفضة"];
 const RS=[["prog","قيد التنفيذ"],["done","منجزة"]];
 const rsName=k=>k==="prog"?"قيد التنفيذ":k==="done"?"منجزة":"لم تبدأ";
-// half-donut compliance meter
-function semi(v){const x=v==null?0:Math.max(0,Math.min(100,v)),L=Math.PI*80,col=v==null?"var(--na)":x>=80?"var(--ok)":x>=50?"var(--accent)":"var(--bad)";
-  return `<div class="semi"><svg viewBox="0 0 200 112" aria-hidden="true"><path class="bg" d="M20 100 A80 80 0 0 1 180 100"/><path class="val" d="M20 100 A80 80 0 0 1 180 100" style="stroke:${col};stroke-dasharray:${L.toFixed(1)};stroke-dashoffset:${(L-L*x/100).toFixed(1)}"/></svg><b class="num" ${v==null?"":`data-count="${Math.round(x)}" data-suf="%"`}>${v==null?"—":Math.round(x)+"%"}</b></div>`}
+// Control map: every control is one cell, grouped by domain and subdomain. The layer buttons repaint the same cells,
+// so the distance between what is documented and what is effective is visible in place.
+const MAPL=[["s","الالتزام"],["d","موثّق"],["i","مطبّق"],["e","فعّال"]];
+const mapSt=(id,l)=>{const s=dst(id);if(s==="na")return "na";return l==="s"?({c:"y",p:"p",x:"n",w:"w"}[s]||""):(C(id)[l]||"")};
+const mapPct=(list,l)=>{if(l==="s"){const v=stats(list).comp;return v==null?"—":v+"%"}const a=list.filter(c=>dst(c.id)!=="na");return a.some(c=>C(c.id)[l])?Math.round(a.filter(c=>C(c.id)[l]==="y").length/a.length*100)+"%":"—"};
+const mapData=f=>MAPL.map(([l])=>`data-${l}="${esc(f(l))}"`).join(" ");
+function mapSay(l){const s=stats(CTLS),n=l==="s"?s.c:CTLS.filter(c=>mapSt(c.id,l)==="y").length;
+  if(l==="s")return s.done?LX(`${s.comp}% من الضوابط المُقيَّمة ملتزمة`,`${s.comp}% of assessed controls are compliant`):LX("لم يُقيَّم أي ضابط بعد","No control has been assessed yet");
+  return {d:LX(`${n} من ${s.app} موثّقة في سياسة أو إجراء`,`${n} of ${s.app} are documented in a policy or procedure`),i:LX(`${n} من ${s.app} مطبّقة فعليًا`,`${n} of ${s.app} are implemented in practice`),e:LX(`${n} من ${s.app} تُراجَع وتُقاس فاعليتها`,`${n} of ${s.app} are reviewed and measured`)}[l]}
+function vMapHero(){const l=U.mapL||"s",s=stats(CTLS),n=k=>k==="s"?s.c:CTLS.filter(c=>mapSt(c.id,k)==="y").length;
+  const pc=list=>`<span class="num mp" ${mapData(k=>mapPct(list,k))}>${mapPct(list,l)}</span>`;
+  const cell=c=>`<button class="mc ${mapSt(c.id,l)}" data-act="go" data-id="${c.id}" ${mapData(k=>mapSt(c.id,k))} title="${esc(c.id+" "+tr((ST[dst(c.id)]||ST[""])[0])+". "+short(tx(c),90))}" aria-label="${esc(c.id+" "+tr((ST[dst(c.id)]||ST[""])[0]))}"></button>`;
+  const lg=(k,t)=>`<span><i class="mc ${k}"></i>${t}</span>`;
+  return `<section class="atlas" data-l="${l}" aria-labelledby="mapsay">
+   <div class="at-top"><div><h2 id="mapsay" aria-live="polite" ${mapData(k=>plainAr(mapSay(k)))}>${mapSay(l)}</h2>
+     <p>${s.done?LX("كل مربع ضابط. بدّل بين الطبقات لترى ما يبقى من الالتزام عند الانتقال من الورق إلى الواقع.","Each square is a control. Switch layers to see how much compliance survives the move from paper to practice."):LX("كل مربع ضابط. افتح أي مربع لتقييمه، أو ابدأ بالترتيب من المكوّن الأول.","Each square is a control. Open any square to assess it, or start in order from the first domain.")}</p></div>
+    ${s.done?"":`<button class="btn" data-act="tab" data-v="review">${LX("ابدأ التقييم","Start assessing")}</button>`}</div>
+   <div class="at-l" role="group" aria-label="${LX("طبقة الخريطة","Map layer")}">${MAPL.map(([k,t])=>`<button data-act="mapl" data-v="${k}" aria-pressed="${k===l}"><span>${t}</span><b class="num">${n(k)}</b></button>`).join("")}</div>
+   <div class="at-map">${ECC.map(d=>{const all=d.subs.flatMap(x=>x.c);return `<div class="md md-${d.id}"><h3><button data-act="domgo" data-v="${d.id}"><b>${esc(tx(d))}</b></button>${pc(all)}</h3><div class="ms">${d.subs.map(x=>`<div class="mg"><button class="mn" data-act="jumps" data-id="${x.id}"><span class="num">${x.id}</span> ${esc(tx(x))}</button><div class="mr"><div class="mcs">${x.c.map(cell).join("")}</div>${pc(x.c)}</div></div>`).join("")}</div></div>`}).join("")}</div>
+   <div class="at-leg"><div class="lg-s">${lg("y","ملتزم")}${lg("p","جزئي")}${lg("n","غير ملتزم")}${lg("w","قيد التقييم")}${lg("","لم يُقيَّم")}${lg("na","لا ينطبق")}</div>
+    <div class="lg-l">${lg("y",LX("نعم","Yes"))}${lg("p",LX("جزئيًا","Partly"))}${lg("n",LX("لا","No"))}${lg("","لم يُقيَّم")}${lg("na","لا ينطبق")}</div></div></section>`}
+function mapLayer(l){U.mapL=l;const m=document.querySelector(".atlas");if(!m)return;m.dataset.l=l;
+  m.querySelectorAll(".mc[data-act]").forEach(b=>{b.className="mc "+(b.dataset[l]||"")});m.querySelectorAll(".mp,#mapsay").forEach(x=>{x.textContent=x.dataset[l]});
+  m.querySelectorAll("[data-act=mapl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===l)))}
 // donut with legend
 function donut(parts){const T=parts.reduce((n,p)=>n+p[1],0),R=42,Cc=2*Math.PI*R;let off=0;
   const segs=T?parts.filter(p=>p[1]).map(p=>{const len=p[1]/T*Cc;const s=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${p[2]}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(Cc-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len;return s}).join(""):"";
@@ -101,11 +122,7 @@ function vHome(){const s=stats(CTLS),appl=CTLS.filter(c=>appOf(c.id).v!=="na");
   const top=gl.slice().sort((a,b)=>b.sc-a.sc||a.ph-b.ph).slice(0,8);
   return `${cur<0?"":`<section class="stepper">${steps.map((x,i)=>`<button class="step ${x[2]?"done":i===cur?"now":""}" data-act="tab" data-v="${x[3]}"><span class="n">${x[2]?"✓":i+1}</span><span class="t"><b>${x[0]}</b><small>${x[1]}</small></span></button>`).join("")}</section>`}
   ${!U.demo&&!ass?`<div class="banner info"><span>تريد رؤية الأداة وهي تعمل أولًا؟</span><button class="btn sm quiet" data-act="demo">استعرض مثالًا توضيحيًا</button></div>`:""}
-  <div class="grid">
-    <section class="card c4 dash"><h2>التزام الضوابط</h2>${semi(s.comp)}<p class="note center">${s.c} ملتزم من ${s.done} مُقيَّم · ${s.app} منطبق</p></section>
-    <section class="card c4 dash"><h2>نظرة على خطة المعالجة <span class="act"><button class="btn sm ghost" data-act="tab" data-v="road">عرض</button></span></h2>${gl.length?donut([["لم تبدأ",rsN(""),"var(--na)"],["قيد التنفيذ",rsN("prog"),"var(--accent)"],["منجزة",rsN("done"),"var(--ok)"]]):`<div class="empty"><b>لا فجوات حتى الآن</b>تظهر هنا حالة معالجة الفجوات.</div>`}${gl.length?`<p class="note center">فجوات بلا مسؤول: ${noOwn}</p>`:""}</section>
-    <section class="card c4 dash"><h2>الجاهزية</h2><div class="mtrs">${meter("اكتمال التقييم",cov,100,"%")}${meter("استكمال قائمة المخرجات (الدليل الإرشادي)",ev.p,100,"%")}${meter("متوسط النضج (من 3)",avgM,3,"")}</div></section>
-  </div>
+  ${vMapHero()}
   <div class="kpis">
     <button class="kpi ${s.paper?"alert":""}" data-act="jumpf" data-v="paper"><b>${s.paper}</b><span>التزام ورقي: موثّق وغير مطبّق</span></button>
     <button class="kpi" data-act="jumpf" data-v="undoc"><b>${s.undoc}</b><span>ممارسة مطبّقة غير موثقة</span></button>
@@ -114,14 +131,13 @@ function vHome(){const s=stats(CTLS),appl=CTLS.filter(c=>appOf(c.id).v!=="na");
     <div class="kpi"><b>${s.m}<small> / ${s.r} / ${s.na}</small></b><span>إلزامي / موصى به / لا ينطبق</span></div>
   </div>
   <div class="grid">
-    <section class="card c7"><h2>أهم الفجوات <span class="tag meth">الأولوية: منهجية الأداة</span><span class="act"><button class="btn sm ghost" data-act="tab" data-v="road">كل الفجوات</button></span></h2>${top.length?`<div class="tw"><table class="toptbl"><thead><tr><th>الضابط</th><th>الأولوية</th><th>الحالة</th><th>المسؤول</th><th>المعالجة</th></tr></thead><tbody>${top.map(g=>{const o=C(g.c.id),sv=SEV(g.sc);return `<tr><td>${idb(g.c.id)} <span class="clamp1">${esc(short(tx(g.c),70))}</span></td><td><span class="sev ${sv[0]}">${sv[1]}</span></td><td>${pill(dst(g.c.id))}</td><td>${esc(o.own||"—")}</td><td><span class="rs rs-${o.rs||"none"}">${rsName(o.rs)}</span></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty"><b>لا فجوات حتى الآن</b>تظهر هنا الضوابط التي قيّمتها جزئيًا أو غير ملتزمة.</div>`}</section>
     <section class="card c5"><h2>ما يحتاج انتباهك</h2>${att.length?`<div class="att">${att.slice(0,6).map(a=>`<div><span class="ix" style="background:${a[1]==="bad"?"color-mix(in srgb,var(--bad) 14%,var(--surface))":a[1]==="warn"?"color-mix(in srgb,var(--warn) 16%,var(--surface))":"var(--surface2)"};color:${a[1]==="bad"?"var(--bad)":a[1]==="warn"?"var(--warn)":"var(--ink)"}">${a[0]}</span><span>${a[2]}</span><button class="btn sm ghost" data-act="${a[3].includes(":")?"jumpf":"tab"}" data-v="${a[3].includes(":")?a[3].split(":")[1]:a[3]}">عرض</button></div>`).join("")}</div>`:`<div class="empty"><b>لا شيء عاجل</b>سيظهر هنا ما يتطلب تدخلك أولًا بأول.</div>`}</section>
-    <section class="card c12"><h2>حالة الضوابط حسب المكوّن</h2><div class="dstat">${ECC.map(d=>{const st=stats(d.subs.flatMap(x=>x.c));return `<div class="drow2"><span class="dn2"><b>${d.id}.</b> ${esc(tx(d))}</span>${sbarFull(st)}<span class="num dv">${st.comp==null?"—":st.comp+"%"}</span></div>`}).join("")}</div>
-      <div class="legend"><span><i class="b-c"></i>ملتزم</span><span><i class="b-p"></i>جزئي</span><span><i class="b-x"></i>غير ملتزم</span><span><i class="b-w"></i>قيد التقييم</span><span><i class="b-none"></i>لم يُقيَّم</span><span><i class="b-na"></i>لا ينطبق</span></div></section>
+    <section class="card c7"><h2>أهم الفجوات <span class="tag meth">الأولوية: منهجية الأداة</span><span class="act"><button class="btn sm ghost" data-act="tab" data-v="road">كل الفجوات</button></span></h2>${top.length?`<div class="tw"><table class="toptbl"><thead><tr><th>الضابط</th><th>الأولوية</th><th>الحالة</th><th>المسؤول</th><th>المعالجة</th></tr></thead><tbody>${top.map(g=>{const o=C(g.c.id),sv=SEV(g.sc);return `<tr><td>${idb(g.c.id)} <span class="clamp1">${esc(short(tx(g.c),70))}</span></td><td><span class="sev ${sv[0]}">${sv[1]}</span></td><td>${pill(dst(g.c.id))}</td><td>${esc(o.own||"—")}</td><td><span class="rs rs-${o.rs||"none"}">${rsName(o.rs)}</span></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty"><b>لا فجوات حتى الآن</b>تظهر هنا الضوابط التي قيّمتها جزئيًا أو غير ملتزمة.</div>`}</section>
+    <section class="card c5 dash"><h2>نظرة على خطة المعالجة <span class="act"><button class="btn sm ghost" data-act="tab" data-v="road">عرض</button></span></h2>${gl.length?donut([["لم تبدأ",rsN(""),"var(--na)"],["قيد التنفيذ",rsN("prog"),"var(--accent)"],["منجزة",rsN("done"),"var(--ok)"]]):`<div class="empty"><b>لا فجوات حتى الآن</b>تظهر هنا حالة معالجة الفجوات.</div>`}${gl.length?`<p class="note center">فجوات بلا مسؤول: ${noOwn}</p>`:""}</section>
+    <section class="card c7 dash"><h2>الجاهزية</h2><div class="mtrs">${meter("اكتمال التقييم",cov,100,"%")}${meter("استكمال قائمة المخرجات (الدليل الإرشادي)",ev.p,100,"%")}${meter("متوسط النضج (من 3)",avgM,3,"")}</div></section>
     ${vDomainDist()}${vTopRisks()}
-    <section class="card c7"><h2>من الورق إلى الواقع <span class="tag der">الطبقات الثلاث</span></h2><p class="lead">كم ضابطًا يصمد في كل طبقة؟ الفرق بين صفّين هو المسافة بين ما تقوله السياسات وما يحدث فعلًا.</p>
+    <section class="card c12"><h2>من الورق إلى الواقع <span class="tag der">الطبقات الثلاث</span></h2><p class="lead">كم ضابطًا يصمد في كل طبقة؟ الفرق بين صفّين هو المسافة بين ما تقوله السياسات وما يحدث فعلًا.</p>
       <div class="fun">${fun.map((f,i)=>`<div class="fun-r"><span>${f[0]}</span><div class="tr"><i style="width:${appl.length?(f[1]/appl.length*100).toFixed(1):0}%"></i></div><span class="v">${f[1]} <small>${pct(f[1],appl.length)}%</small></span></div>${i>=2&&fun[i-1][1]-f[1]>0?`<div class="drop">−${nAr(fun[i-1][1]-f[1],"ctl")} بين «${fun[i-1][0]}» و«${f[0]}»</div>`:""}`).join("")}</div></section>
-    <section class="card c5"><h2>خريطة المكونات الفرعية <span class="note">النسبة = ملتزم ÷ المُقيَّم</span></h2><div class="heat">${SUBS.map(x=>{const st=stats(x.c),v=st.comp;const bg=v==null?"var(--surface2)":`color-mix(in srgb,${v>=80?"var(--ok)":v>=50?"var(--warn)":"var(--bad)"} ${18+Math.round((v>=50?v:100-v)/6)}%,var(--surface))`;return `<button data-act="jumps" data-id="${x.id}" title="${esc(tx(x))}" style="background:${bg}"><b>${x.id}</b><small>${v==null?(st.app?"—":"لا ينطبق"):v+"%"}</small></button>`}).join("")}</div></section>
     ${snaps.length>=2?`<section class="card c12"><h2>اتجاه الالتزام</h2>${trend(snaps)}<p class="note" style="margin:6px 0 0">من ${nAr(snaps.length,"snap","لقطات")} محفوظة.</p></section>`:""}
   </div>`}
 function trend(sn){const W=420,H=150,P=28,n=sn.length,xs=i=>P+(n===1?0:i*(W-2*P)/(n-1)),ys=v=>H-22-(v/100)*(H-40);

@@ -140,6 +140,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(
   case "dom":U.dom=v;U.q="";U.f="all";render();if(t.dataset.top)window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});break;
   case "tg":case "tc":U.open[id]=!U.open[id];render();break;
   case "go":go(id);break;
+  case "domgo":U.tab="review";U.dom=v;U.q="";U.f="all";render();window.scrollTo(0,0);break;
+  case "mapl":mapLayer(v);break;
   case "jumps":go(id);break;
   case "jumpf":U.tab="review";U.f=v;U.q="";render();window.scrollTo(0,0);break;
   case "clrf":U.q="";U.f="all";render();break;
@@ -215,7 +217,7 @@ document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest(
 $("#tourbtn").onclick=startTour;
 $("#menu").onclick=()=>{const r=$("#rail");const o=r.classList.toggle("open");$("#menu").setAttribute("aria-expanded",String(o))};
 $("#lang").onclick=()=>setLang(U.lang==="en"?"ar":"en");
-$("#theme").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme!=="light";r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("ecc_theme",r.dataset.theme)}catch(e){}};
+$("#theme").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme==="dark";r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("ecc_theme",r.dataset.theme)}catch(e){}};
 try{const th=localStorage.getItem("ecc_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
 
 // ===== Boot =====

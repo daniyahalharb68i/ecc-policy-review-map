@@ -26,7 +26,7 @@ async function rdDocx(file){const z=await (await zipLib()).loadAsync(file);const
 async function rdPdf(file,onp){for(const s of PDF_LIBS.slice(1))await loadScript(s);
   const lib=await pdfLib();const blankPages=new Set((onp&&onp.blank)||[]);
   const src=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let pdf=null,n=0;
-  const ink=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#10291F";
+  const ink="#10291F"; // fixed: never the page background, which is white in the light theme
   for(let pn=1;pn<=src.numPages;pn++){if(onp)onp(pn,src.numPages);const page=await src.getPage(pn);const vp=page.getViewport({scale:2});
     const cv=document.createElement("canvas");cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);const ctx=cv.getContext("2d");
     ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);

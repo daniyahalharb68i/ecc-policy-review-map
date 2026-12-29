@@ -146,6 +146,7 @@ await test("كل حقل ظاهر له اسم مقروء في كل الصفحات
   document.querySelectorAll("#view input:not([type=hidden]):not([type=file]),#view select,#view textarea").forEach(i=>{if(i.offsetParent&&!(i.labels&&i.labels.length||i.getAttribute("aria-label")||i.closest("label")))miss.push(t+":"+(i.id||i.type))})}}finally{toggleDemo();render()}
   eq(miss,[])});
 await test("لا قفزات في ترتيب العناوين",()=>{toggleDemo();const bad=[];try{for(const t of TABS_OK){U.tab=t;render();let last=1;document.querySelectorAll("#view h1,#view h2,#view h3,#view h4").forEach(h=>{const l=+h.tagName[1];if(l>last+1)bad.push(t+":h"+last+"→h"+l);last=l})}}finally{toggleDemo();render()}eq(bad,[])});
+await test("خريطة الضوابط: خلية لكل ضابط، وتبديل الطبقة يعيد تلوينها دون إعادة رسم",()=>{const tb=U.tab;U.tab="home";U.mapL="s";render();const n=l=>CTLS.filter(c=>mapSt(c.id,l)==="y").length;const on=()=>document.querySelectorAll(".mc.y[data-act]").length,first=document.querySelector(".mc[data-act]");eq(document.querySelectorAll(".mc[data-act]").length,CTLS.length,"cells");eq(on(),n("s"),"status");for(const l of ["d","i","e"]){mapLayer(l);eq(on(),n(l),l);eq(document.querySelector("[data-act=mapl][aria-pressed=true]").dataset.v,l)}ok(first.isConnected,"same cells");mapLayer("s");U.tab=tb;render()});
 await test("رابط «تخطَّ إلى المحتوى» أول عنصر، ووصف القائمة يعود للعربية",()=>{ok(document.querySelector("body > a.skip, .skip"),"skip");setLang("en");setLang("ar");eq(document.querySelector("#nav").getAttribute("aria-label"),"أقسام الأداة")});
 
 // ---------- report ----------
